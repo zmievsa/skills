@@ -11,6 +11,7 @@ through a read-only session that lives for one minute and is revoked at the end.
 
 import asyncio
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -41,6 +42,87 @@ async def get_config(origin: str, token: str) -> dict:
                     return exit_["value"]
 
 
+ANTIGRAVITY_ENDPOINTS = ["https://cloudcode-pa.googleapis.com", "https://daily-cloudcode-pa.googleapis.com"]
+ANTIGRAVITY_GROUPS = {"MODEL_PROVIDER_GOOGLE": "Gemini Models"}  # everything else: "Claude and GPT models"
+
+
+def antigravity_keychain_windows() -> list[dict]:
+    """On macOS the Antigravity CLI keeps its Google token in the Keychain, where T3 doesn't look.
+    Read it, refresh it with the CLI's own OAuth client if needed, and ask the same quota API T3 uses.
+    Nothing is written back and no secret is printed."""
+    import base64, datetime, glob, re, urllib.parse, urllib.request
+
+    raw = subprocess.run(["security", "find-generic-password", "-s", "gemini", "-a", "antigravity", "-w"],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    token = json.loads(base64.b64decode(raw.removeprefix("go-keyring-base64:")))["token"]
+    access = token["access_token"]
+    expiry = datetime.datetime.fromisoformat(token["expiry"])
+    if os.environ.get("POOL_USAGE_FORCE_REFRESH") or expiry <= datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=2):
+        binary = sorted(glob.glob(str(pathlib.Path.home() / ".t3/tools/antigravity-acp/*/versions/*/antigravity")),
+                        key=lambda p: pathlib.Path(p).stat().st_mtime)[-1]
+        text = subprocess.run(["strings", "-n", "8", binary], capture_output=True, text=True).stdout
+        clients = sorted(set(re.findall(r"\d+-[a-z0-9]+\.apps\.googleusercontent\.com", text)))
+        # Go packs string literals together, so a secret may run into the next string: secrets are 35 chars.
+        secrets = sorted({m[:35] for m in re.findall(r"GOCSPX-[A-Za-z0-9_-]{28,}", text)})
+        access = None
+        for client in clients:
+            for secret in secrets:
+                body = urllib.parse.urlencode({"client_id": client, "client_secret": secret,
+                                               "refresh_token": token["refresh_token"],
+                                               "grant_type": "refresh_token"}).encode()
+                try:
+                    access = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=15))["access_token"]
+                    break
+                except Exception:
+                    continue
+            if access:
+                break
+        if not access:
+            raise RuntimeError("no OAuth client in the Antigravity CLI binary refreshes the Keychain token")
+
+    headers = {"Authorization": f"Bearer {access}", "Content-Type": "application/json",
+               "User-Agent": "antigravity/hub/1.0.0 (aidev_client; os_type=darwin; arch=arm64; cl=963137146)"}
+
+    def post(endpoint: str, operation: str, body: dict) -> dict:
+        request = urllib.request.Request(f"{endpoint}/v1internal:{operation}", data=json.dumps(body).encode(), headers=headers)
+        return json.load(urllib.request.urlopen(request, timeout=20))
+
+    windows: dict[str, dict] = {}
+
+    def add(window: dict) -> None:
+        previous = windows.get(window["id"])
+        if previous is None or window["usedPercent"] > previous["usedPercent"]:
+            windows[window["id"]] = window
+
+    for endpoint in ANTIGRAVITY_ENDPOINTS:
+        try:
+            summary = post(endpoint, "retrieveUserQuotaSummary", {})
+        except Exception:
+            continue
+        for group in summary.get("groups", []):
+            for bucket in group.get("buckets", []):
+                kind = {"weekly": "weekly", "5h": "session"}.get(bucket.get("window", ""), "other")
+                label = f"{group.get('displayName', 'Antigravity')} · {bucket.get('window', bucket.get('bucketId'))}"
+                add({"id": label, "label": label, "kind": kind,
+                     "usedPercent": round((1 - bucket.get("remainingFraction", 1)) * 100, 2),
+                     "resetsAt": bucket.get("resetTime")})
+    # The summary can leave out a group (it did for Gemini); per-model quota fills the gap.
+    models = post(ANTIGRAVITY_ENDPOINTS[0], "fetchAvailableModels", {}).get("models", {})
+    for name, model in models.items():
+        quota = model.get("quotaInfo") or {}
+        if "remainingFraction" not in quota or not quota.get("resetTime"):
+            continue
+        group = ANTIGRAVITY_GROUPS.get(model.get("modelProvider"), "Claude and GPT models")
+        if any(w["label"].startswith(group) for w in windows.values() if w["kind"] != "other"):
+            continue
+        label = f"{group} · per model"
+        add({"id": label, "label": label, "kind": "other",
+             "usedPercent": round((1 - quota["remainingFraction"]) * 100, 2), "resetsAt": quota["resetTime"]})
+    if not windows:
+        raise RuntimeError("Antigravity returned no quota")
+    return list(windows.values())
+
+
 def main() -> None:
     runtime = json.loads((T3_HOME / "server-runtime.json").read_text())
     session = json.loads(
@@ -67,6 +149,14 @@ def main() -> None:
             ],
             **({"unavailable": limits["unavailable"]} if limits.get("unavailable") else {}),
         })
+    for entry in out:
+        if entry["driver"] == "antigravity" and not entry["windows"] and sys.platform == "darwin":
+            try:
+                entry["windows"] = antigravity_keychain_windows()
+                entry.pop("unavailable", None)
+                entry["source"] = "macOS Keychain (T3 reads only acp_token.json)"
+            except Exception as error:  # keep T3's answer, say why the fallback failed
+                entry["fallbackError"] = f"{type(error).__name__}: {error}"[:300]
     json.dump(out, sys.stdout, indent=2)
     print()
 
