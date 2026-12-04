@@ -150,11 +150,16 @@ def main() -> None:
             **({"unavailable": limits["unavailable"]} if limits.get("unavailable") else {}),
         })
     for entry in out:
-        if entry["driver"] in ("antigravity", "claudeAgent"):
-            name = "Antigravity" if entry["driver"] == "antigravity" else "Claude"
+        if entry["driver"] == "antigravity":
             entry["note"] = (
-                f"{name} applies the weekly limit first, then the 5-hour limit. If either window of a group "
+                "Antigravity applies the weekly limit first, then the 5-hour limit. If either window of a group "
                 "has 0 or close to 0 left (usedPercent at or near 100), that group's models can't be used until it resets."
+            )
+        if entry["driver"] == "claudeAgent":
+            entry["note"] = (
+                "Claude has no 5-hour limit. It applies the overall weekly limit first, then the separate weekly Fable "
+                "limit. If the overall one has 0 or close to 0 left (usedPercent at or near 100), no Claude model can be "
+                "used until it resets; if the Fable one does, Fable can't be used."
             )
         if entry["driver"] == "antigravity" and not entry["windows"] and sys.platform == "darwin":
             try:
