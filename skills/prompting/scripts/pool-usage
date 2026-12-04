@@ -157,8 +157,7 @@ def main() -> None:
             )
         if entry["driver"] == "claudeAgent":
             entry["note"] = (
-                "Claude has no 5-hour limit. It applies the overall weekly limit first, then the separate weekly Fable "
-                "limit. If the overall one has 0 or close to 0 left (usedPercent at or near 100), no Claude model can be "
+                "Claude applies the overall weekly limit first, then the separate weekly Fable limit. If the overall one has 0 or close to 0 left (usedPercent at or near 100), no Claude model can be "
                 "used until it resets; if the Fable one does, Fable can't be used."
             )
         if entry["driver"] == "antigravity" and not entry["windows"] and sys.platform == "darwin":
