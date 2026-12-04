@@ -21,3 +21,5 @@ Claude (Fable, Opus, Sonnet, Haiku), GPT (Sol, Astra) and Antigravity (Neon + se
 
 - Spread concurrent work across the pools, so that one limit doesn't stop everything. T3 Code has info on all of them: run [scripts/pool-usage](scripts/pool-usage) from the prompting skill folder, which prints each provider's usage windows and reset times as JSON. When it fails, the agent running it fixes it right away.
 - When a pool runs out, give queued work the matching model from another pool
+- Claude applies the overall weekly limit first, then the separate weekly Fable limit. When the overall one is at or near 100% used, no Claude model can be used until it resets; when the Fable one is, Fable can't be used.
+- Antigravity applies the weekly limit first, then the 5-hour limit, each per model group. When either window of a group is at or near 100% used, that group's models can't be used until it resets.
