@@ -19,5 +19,5 @@ Pick the first model from the category that fits and move onto a next one if we 
 
 Claude (Fable, Opus, Sonnet, Haiku), GPT (Sol, Astra) and Antigravity (Neon + separate limits for opus) each have their own limits.
 
-- Spread concurrent work across the pools, so that one limit doesn't stop everything. T3 Code has info on all of them: run `~/.agents/skills/prompting/scripts/pool-usage`, which prints each provider's usage windows and reset times as JSON. When it fails, the agent running it fixes it right away.
+- Spread concurrent work across the pools, so that one limit doesn't stop everything. T3 Code has info on all of them: run [scripts/pool-usage](scripts/pool-usage) from the prompting skill folder, which prints each provider's usage windows and reset times as JSON. When it fails, the agent running it fixes it right away.
 - When a pool runs out, give queued work the matching model from another pool
