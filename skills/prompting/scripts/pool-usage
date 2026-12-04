@@ -1,0 +1,75 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["websockets>=13"]
+# ///
+"""Print each T3 Code provider's usage-limit windows as JSON.
+
+Reads what the local T3 server already knows (the same numbers its usage bars show)
+through a read-only session that lives for one minute and is revoked at the end.
+"""
+
+import asyncio
+import json
+import pathlib
+import subprocess
+import sys
+
+import websockets
+
+T3_HOME = pathlib.Path.home() / ".t3" / "userdata"
+
+
+def t3(*args: str) -> str:
+    return subprocess.run(["t3", *args], check=True, capture_output=True, text=True).stdout
+
+
+async def get_config(origin: str, token: str) -> dict:
+    url = origin.replace("http", "ws", 1) + "/ws?orchestrationProtocol=2"
+    request = {"_tag": "Request", "id": "1", "tag": "server.getConfig", "payload": {}, "headers": []}
+    async with websockets.connect(
+        url, additional_headers={"Authorization": f"Bearer {token}"}, max_size=None
+    ) as ws:
+        await ws.send(json.dumps(request))
+        while True:
+            message = json.loads(await asyncio.wait_for(ws.recv(), timeout=30))
+            for item in message if isinstance(message, list) else [message]:
+                if item.get("_tag") == "Exit" and str(item.get("requestId")) == "1":
+                    exit_ = item["exit"]
+                    if exit_.get("_tag") != "Success":
+                        raise RuntimeError(f"server.getConfig failed: {json.dumps(exit_)[:500]}")
+                    return exit_["value"]
+
+
+def main() -> None:
+    runtime = json.loads((T3_HOME / "server-runtime.json").read_text())
+    session = json.loads(
+        t3("auth", "session", "issue", "--scope", "orchestration:read", "--ttl", "1m",
+           "--label", "pool-usage cli", "--json")
+    )
+    try:
+        config = asyncio.run(get_config(runtime["origin"], session["token"]))
+    finally:
+        subprocess.run(["t3", "auth", "session", "revoke", session["sessionId"]], capture_output=True)
+
+    out = []
+    for provider in config.get("providers", []):
+        limits = provider.get("usageLimits")
+        if not limits or not provider.get("enabled", True):
+            continue
+        out.append({
+            "instance": provider.get("instanceId"),
+            "driver": provider.get("driver"),
+            "checkedAt": limits.get("checkedAt"),
+            "windows": [
+                {k: w.get(k) for k in ("id", "label", "kind", "usedPercent", "resetsAt")}
+                for w in limits.get("windows", [])
+            ],
+            **({"unavailable": limits["unavailable"]} if limits.get("unavailable") else {}),
+        })
+    json.dump(out, sys.stdout, indent=2)
+    print()
+
+
+if __name__ == "__main__":
+    main()

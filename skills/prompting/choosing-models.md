@@ -1,0 +1,23 @@
+# Choosing models
+
+Pick the first model from the category that fits and move onto a next one if we are running out of quota.
+
+| Job | Model |
+|---|---|
+| Orchestrating agents | Opus high, Neon High |
+| Deciding: taste, ideas, what deserves the user's attention | Opus high, Neon high |
+| Implementing clear deterministic, pinned down work | Sol high, Opus Medium |
+| Implementing complex or tasteful or unclear work |  Opus high, Neon high |
+| Frontend design; video with fframes; SVGs; polished HTML pages and visualizations | Opus high. When Claude is out, these wait for it |
+| The user's own Chrome, computer use, their apps | Sol for more complex ones, terra medium for simpler ones, haiku high for simpler ones |
+| Mechanical work: collecting facts, cheap checks, plain automation | Haiku high, or Terra medium |
+
+- **GPT** is lazy. Tell it to search everything, and verify its claims with checks rather than taking them on trust.
+- **No reviewer by default:** the worker proves its work with the project's checks. Add a review only when a change is risky enough to need one.
+
+## Quotas
+
+Claude (Fable, Opus, Sonnet, Haiku), GPT (Sol, Astra) and Antigravity (Neon + separate limits for opus) each have their own limits.
+
+- Spread concurrent work across the pools, so that one limit doesn't stop everything. T3 Code has info on all of them: run `~/.agents/skills/prompting/scripts/pool-usage`, which prints each provider's usage windows and reset times as JSON. When it fails, the agent running it fixes it right away.
+- When a pool runs out, give queued work the matching model from another pool
