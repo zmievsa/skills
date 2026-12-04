@@ -8,8 +8,14 @@ Pick the first model from the category that fits and move onto a next one if we 
 | Deciding: taste, ideas, what deserves the user's attention | Opus high, Neon high |
 | Implementing clear deterministic, pinned down work | Sol high, Opus Medium |
 | Implementing complex or tasteful or unclear work |  Opus high, Neon high |
+| Debugging and investigation | Sol high, Opus medium. When nothing works or the issue is complex: Neon high; Opus high is also fine as a second attempt |
+| Writing for people | Opus, Neon |
+| Research that needs significant judgement | Opus |
+| Ops and admin | Opus high, Sol high, Neon high |
+| Measuring and benchmarking | Sol high, Sonnet high, Opus medium, Neon medium |
+| Reviews | Per the reviewiter skill |
 | Frontend design; video with fframes; SVGs; polished HTML pages and visualizations | Opus high. When Claude is out, these wait for it |
-| The user's own Chrome, computer use, their apps | Sol for more complex ones, terra medium for simpler ones, haiku high for simpler ones |
+| The user's own Chrome, computer use, their apps, including releases and store submissions | Sol for more complex ones, terra medium for simpler ones, haiku high for simpler ones in Chrome |
 | Mechanical work: collecting facts, cheap checks, plain automation | Haiku high, or Terra medium |
 
 - **GPT** is lazy. Tell it to search everything, and verify its claims with checks rather than taking them on trust.
