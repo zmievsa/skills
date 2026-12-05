@@ -10,7 +10,7 @@ Pick the first model from the category that fits and move onto a next one if we 
 | Implementing complex or tasteful or unclear work |  Opus high, Neon high |
 | Debugging and investigation | Sol high, Opus medium. When nothing works or the issue is complex: Neon high; Opus high is also fine as a second attempt |
 | Writing for people | Opus, Neon |
-| Research that needs significant judgement | Opus |
+| Research | Sol high, Opus medium |
 | Ops and admin | Opus high, Sol high, Neon high |
 | Measuring and benchmarking | Sol high, Sonnet high, Opus medium, Neon medium |
 | Reviews | Per the reviewiter skill |
