@@ -26,27 +26,21 @@ Very important:
 
 ## Report format
 
-Present every test case (including controls) in causal order with verbatim artifacts—actual drafts, hook messages, or tool/command traces rather than summaries—and omit empty or unchanged stages so misses and passes stand out immediately:
+Present every test case (including controls) in causal order with verbatim artifacts—actual drafts, replies, hook messages, or tool/command calls rather than summaries—and omit empty or unchanged stages so passes, misses, and regressions stand out at a glance:
 
-- **Nudge / critic / `Stop` hook** (hook fires and the agent reacts):
-  1. **Ask** *(triggering user request, plus key prior context if mid-session)*
-  2. **OG draft** *(or proposed edit / intercepted action / handback)*
-  3. **Message to agent from critic / hook** *(skip if none)*
-  4. **Final draft** *(skip if missed by hook; when A/B-ing two hook versions, show A and B for steps 3–4)*
-- **Prompt, skill, or rule edit** (A vs. B, no hook):
-  1. **Ask** *(plus the existing text if the task edits a file)*
-  2. **Variant A (old)** — actual draft, reply, or tool/command calls
-  3. **Variant B (new)** — actual draft, reply, or tool/command calls *(or inline word diff against A; skip if identical)*
-- **Allow / block hook** (deterministic gate, no rewrite step):
+- **Prompt, skill, or rule edit (A vs. B):**
+  1. **Ask** *(triggering user request; include key prior context if sliced mid-session, or the starting text if the task edits a file)*
+  2. **Old (A)** — actual draft, reply, or tool/command trace
+  3. **New (B)** — actual draft, reply, or tool/command trace *(or inline word diff against A for prose edits; omit duplicate text and mark unchanged if identical)*
+  - *Multi-agent cascades:* show **Parent brief** → **Child outcome** under Old (A) and New (B).
+- **Hook (critic, nudge, `Stop`, or allow/block gate):**
   1. **Ask**
-  2. **Attempted action** *(tool call, command, or edit diff)*
-  3. **Hook verdict** *(allow / block + exact message; show A vs. B when editing the hook)*
-- **Multi-agent cascade** (parent brief → child execution):
-  1. **Ask**
-  2. **Parent brief** *(A vs. B, or inline word diff)*
-  3. **Child outcome** *(A vs. B — actual tool calls or output)*
+  2. **OG draft** *(or attempted tool call / handback)*
+  3. **Message to agent from critic / hook** *(skip if none / allowed)*
+  4. **Final draft / action** *(skip if hook didn't fire or had no rewrite loop)*
+  - *Hook edit (A vs. B):* show A and B for steps 3–4.
 
 Cross-cutting conventions:
-- **Controls:** use the same per-case layout labeled as a control; skipped hook messages or unchanged outputs make passes obvious and false positives impossible to miss.
+- **Controls:** use the same per-case layout, labeled as a control, so unchanged B output or skipped hook stages make passes obvious and regressions or false positives impossible to miss.
 - **Multiple trials:** when trials diverge, show each distinct outcome with its count (e.g., `2/3`, `1/3`).
 - **Rendering:** prefer inline word diffs for prose edits; render an HTML page when the harness supports it (otherwise Markdown) for multi-case or side-by-side comparisons.
