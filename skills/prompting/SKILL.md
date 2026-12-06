@@ -9,7 +9,7 @@ Rules below are defaults: when the user asks for specific wording, follow the us
 
 ## Match detail to the target model
 
-Intelligence: Fable 5.2 > Opus 5.5 > Neon 4 > Astra 6.2 >> Sol 6.2 > Sonnet 5.5 >> Haiku 5.5.
+Intelligence: Fable 5.2 > Neon 4 > Opus 5.5 > Astra 6.2 >> Sol 6.2 > Sonnet 5.5 >> Haiku 5.5.
 
 Use Fable and Astra as subagents only when the user asks for them. Otherwise Opus is the top Claude model and Sol the top GPT model.
 
@@ -33,6 +33,6 @@ Then adjust for where the target sits relative to you:
 
 If a target is not a dumb model and it needs something from you/user that it cannot get from anywhere or bypass in any way, just let it ping you to make the decision and to await whatever it needs instead of stopping entirely
 
-Only for reusable prompts such as skills, scheduled jobs, prompt files, etc., but not for regular subagents: [reusable-prompts.md](reusable-prompts.md).
+Only for reusable prompts such as skills, scheduled jobs, prompt files, etc., but not for regular subagents: [reusable-prompts.md](reusable-prompts.md). Must be read before creating/editing a skill!
 
 When the user hasn't named the model for an agent, pick it per [choosing-models.md](choosing-models.md).

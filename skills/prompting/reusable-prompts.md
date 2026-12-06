@@ -1,25 +1,19 @@
 # Reusable prompts
 
-Overfitting is the main risk, and it matters most. An edit tuned to the case that prompted it makes the prompt worse everywhere else. The rules below exist to prevent it.
+## First: should this be a prompt change?
 
-- State the principle, not its instances. A list of cases reads as the full scope of the rule, and everything outside the list as out of scope. Replace the list with the property its items share.
-- Add an example only when the principle is misread without it.
-- Keep the current task's specifics out: its domain, its bugs, its names and its numbers. If an edit only makes sense for the case at hand, it belongs in that task, not in the reusable prompt.
-- Prefer rewording or removing over adding. Check whether an existing sentence already covers the new rule or contradicts it.
-- Say what to do. Replace a line about what to avoid with the action you want. E.g. "Don't write long replies" becomes "Reply in three sentences or fewer".
-- Text the user wrote stays as written unless they ask to change it. E.g. asked to add one rule, add it and leave the other lines word for word, even ones you would phrase better.
-- State each rule in one place and link to it from the others. E.g. a skill that needs a rule from another skill links to that skill instead of copying the rule.
-- An agent takes every exit a prompt offers, so write only the exits you want and say what to try first.
-- A skill's `description` says only when to load it, in two sentences at most. Start an auto-loaded skill's description with "Use when…" or "Use before…": agents load it more reliably when the message doesn't name its domain. For a manual-only skill, write it for the person invoking it.
-- Judge an edit by its effect. You may ask the user whether to A/B test it (the `prompt-ab-test` skill); run a test only with their approval. When comparing, test the shorter, more abstract wording against the longer one, ideally on a task unlike the one that prompted the edit, and keep the abstract one unless it measurably loses.
+Put each fix on the highest layer of Poteto's pyramid that can hold it: **architecture/types > static analysis/checks > rules/automated review > skills/prompts**. Many failures belong in structure, tooling/interfaces, or removing conflicting instructions rather than new prompt prose. For hooks and guardrails, false positives are usually worse than false negatives.
 
-Not every model failure should be solved by a prompt change. A ton of cases can be solved by structural changes, removing inconsistent prompt parts, better interfaces, tooling, or infra fixes. When defining guardrails/hooks, be careful with false positives -- most of the time in day-to-day workflows they are worse than false negatives.
+## Writing and editing
 
-## Poteto's pyramid
+- **Don't overfit to the triggering case.** State the general principle, not a list of instances or task specifics (a list reads as the full scope). Add an example only if the principle would be misread without it.
+- **Edit or remove before adding.** Check whether an existing line already covers or contradicts the change.
+- **Preserve user-written text.** Leave untouched lines the user wrote word for word, even if you'd phrase them differently.
+- **One rule, one place.** Link to another skill or rule instead of copying it.
+- **Write only the exits you want.** Agents take every escape hatch offered; say what to try first.
+- **Proving a change.** Prefer the shorter, more abstract wording unless a longer one measurably beats it. You may propose A/B testing (`prompt-ab-test`), but run it only with user approval.
 
-Where a fix goes, from strongest to weakest. Put each fix on the highest layer that can hold it: the higher the layer, the less it depends on an agent or a person remembering to apply it.
+## Skills
 
-1. **Codebase and architecture.** Types, data structures and APIs make the mistake impossible to write
-2. **Static analysis.** Linters, compiler checks and CI block the mistake: if the agent ignores it, the build fails.
-3. **Rules and automated review** Guidance that an LLM review bot checks; some violations slip through.
-4. **Skills.** Guidance loaded when relevant; the agent sometimes doesn't read it.
+- **`description`:** Say only when to load it, in two sentences at most. Start auto-loaded skills with `Use when…` or `Use before…`; write manual-only descriptions for the user.
+- **Harness:** When creating a skill and the target harness(es) aren't clear, ask the user.
