@@ -4,6 +4,8 @@
 
 Put each fix on the highest layer of Poteto's pyramid that can hold it: **architecture/types > static analysis/checks > rules/automated review > skills/prompts**. Many failures belong in structure, tooling/interfaces, or removing conflicting instructions rather than new prompt prose. For hooks and guardrails, false positives are usually worse than false negatives.
 
+The goal of guardrails and hooks for smart models most of the time is to nudge/remind them of things, not to hard stop or overly constrain them.
+
 ## Writing and editing
 
 - **Don't overfit to the triggering case.** State the general principle, not a list of instances or task specifics (a list reads as the full scope). Add an example only if the principle would be misread without it.
