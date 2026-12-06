@@ -18,7 +18,7 @@ disable-model-invocation: true
    - **Hooks:** test `PreToolUse` / `Stop` hooks directly by passing Variant A vs. Variant B `--settings <hooks.json>` with `--output-format stream-json --include-hook-events`.
    - **Multi-agent cascades:** replay both stages when a failure spans parent and child (capture the parent's generated brief/prompt, then feed it to the child).
 5. **Run A and B in fresh, isolated runs** on the same model and effort as production (or lower if the user asked). When results vary, run multiple trials of each; keep the user updated if token usage climbs.
-6. **Report** using the format below: open with the A vs. B diff (inline word diff for prose), model/effort, trial counts per variant, control results, and verdict, then present each case verbatim.
+6. **Report** using the HTML format below: open with the A vs. B inline word diff, model/effort, trial counts per variant, control results, and verdict, then present every case verbatim.
 
 Very important:
 - **Check false positives and overfitting.** The change must stay a general rule. Pair the failure replay with at least one control case where the new rule or hook should *not* fire (and unrelated cases when feasible); a B that fixes one case by triggering false positives elsewhere loses.
@@ -26,21 +26,22 @@ Very important:
 
 ## Report format
 
-Present every test case (including controls) in causal order with verbatim artifacts—actual drafts, replies, hook messages, or tool/command calls rather than summaries—and omit empty or unchanged stages so passes, misses, and regressions stand out at a glance:
+Render the report as an HTML view (using the harness's inline HTML renderer such as `html_render`, or a saved self-contained `.html` file if none exists), with `<del>`/`<ins>` inline word diffs for prose edits (`~~removed~~ **added**` in Markdown fallback).
+
+Present every test case (including controls) in causal order with verbatim artifacts—actual drafts, replies, hook messages, or tool/command calls rather than summaries—and drop empty or unchanged blocks so passes, misses, and regressions stand out at a glance:
 
 - **Prompt, skill, or rule edit (A vs. B):**
   1. **Ask** *(triggering user request; include key prior context if sliced mid-session, or the starting text if the task edits a file)*
   2. **Old (A)** — actual draft, reply, or tool/command trace
-  3. **New (B)** — actual draft, reply, or tool/command trace *(or inline word diff against A for prose edits; omit duplicate text and mark unchanged if identical)*
+  3. **New (B)** — actual draft, reply, or tool/command trace *(or inline word diff against A for prose edits; if identical to A, write `unchanged` rather than duplicating the text)*
   - *Multi-agent cascades:* show **Parent brief** → **Child outcome** under Old (A) and New (B).
 - **Hook (critic, nudge, `Stop`, or allow/block gate):**
   1. **Ask**
   2. **OG draft** *(or attempted tool call / handback)*
-  3. **Message to agent from critic / hook** *(skip if none / allowed)*
-  4. **Final draft / action** *(skip if hook didn't fire or had no rewrite loop)*
+  3. **Message to agent from critic / hook** *(omit completely if none / allowed)*
+  4. **Final draft / action** *(omit completely if hook didn't fire or had no rewrite loop)*
   - *Hook edit (A vs. B):* show A and B for steps 3–4.
 
 Cross-cutting conventions:
-- **Controls:** use the same per-case layout, labeled as a control, so unchanged B output or skipped hook stages make passes obvious and regressions or false positives impossible to miss.
+- **Controls:** use the same per-case layout, labeled as a control, so `unchanged` B output or omitted hook stages make passes obvious and regressions or false positives impossible to miss.
 - **Multiple trials:** when trials diverge, show each distinct outcome with its count (e.g., `2/3`, `1/3`).
-- **Rendering:** prefer inline word diffs for prose edits; render an HTML page when the harness supports it (otherwise Markdown) for multi-case or side-by-side comparisons.
