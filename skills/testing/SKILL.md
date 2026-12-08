@@ -13,6 +13,8 @@ We test for a single reason: to verify whether public behaviors are working as e
 
 If we are changing/fixing a non-user-visible behavior (such as refactoring, changes to deployment, CICD, etc), we focus on running old regressions and testing things manually, as this doesn't require new automated tests.
 
+Before adding a runtime test, prefer a type or static check when it can enforce the invariant instead; verify any new static check against a failing case.
+
 If we are improving performance, we should use benchmarks that cover a specific behavior surface instead of tests.
 
 ### Add a test vs edit an existing test
@@ -25,6 +27,7 @@ If we are changing a user visible behavior, then we must follow this checklist:
 - Adding a feature:
   - If an existing test needs just more assertions or a tiny bit more steps and the feature fits right inside its existing flow / set of checks, we should extend the existing test. But be careful with ballooning tests that lose their purpose and never allow an "if" statement within a granular test for testing different invariants -- it's a clear sign of a bad test
   - If the feature creates an entirely new behavior surface or a new invariant that doesn't fit neatly in existing tests, we should create a new test
+- Deleting: delete tests that assert internal wiring, source text, or non-user-visible tooling instead of public behavior.
 
 ## Classification
 
@@ -42,9 +45,9 @@ For any new feature or a bug fixed, you should always do a manual test and often
 There are many classifications of tests but we only reason in:
 
 - E2E tests: truest "user-like" environments -- real frontend, real backend, realish payments (albeit in some sort of provider-made sandbox where we can't actually spend money), real clicks, production-like context -- everything should be as close to how a user would approach it as possible. We want to have at least one such test for every major "user flow" but edge cases and invariants are to be covered by granular tests unless the current project specifically prefers e2e-only approach
-- Granular tests: once we established that the main flow works with e2e tests, we might sometimes need more granular tests for testing edge cases. Granular tests omit the surfaces that are irrelevant for the test -- be it a frontend, a backend, another service, an API provider, etc. For example, if I already tested that clicking buttons to submit the order works, I now want a dozen more tests that would check all possible invariants on both backend and frontend separately. However, granular tests still must not mock the database or internal interfaces: mocking and stubbing are reserved for external services that would be hard/costly to run on every test. Be careful: granular tests do not replace e2e tests for their behavior surface, they "supplement" e2e tests -- i.e. the main surface is covered by the e2e test, and then each possible invariant and edge case are covered by the granular test.
+- Granular tests: once we established that the main flow works with e2e tests, we might sometimes need more granular tests for testing edge cases. Granular tests omit the surfaces that are irrelevant for the test -- be it a frontend, a backend, another service, an API provider, etc. For example, if I already tested that clicking buttons to submit the order works, I now want focused tests that would check the important invariants on both backend and frontend separately. However, granular tests still must not mock the database or internal interfaces: mocking and stubbing are reserved for external services that would be hard/costly to run on every test. Be careful: granular tests do not replace e2e tests for their behavior surface, they "supplement" e2e tests -- i.e. the main surface is covered by the e2e test, and then each possible invariant and edge case are covered by the granular test.
 - Coverage: before calling a suite done, give every user-visible rule of the public interface at least one granular test; covering only the main flows is not enough. Tests and their fixtures may not depend on internal code or internal storage.
-- Benchmarks: tests used to assess the performance/quality of some specific surface such as performance benchmarks or LLM evals running against agents/LLM calls. Unlike tests, benchmarks should not run as often -- they should run only when we are doing performance-specific work or fixing performance bugs or, if the project rules prefer so, on a daily/weekly basis as a regular job.
+- Benchmarks and soaks: tests used to assess the performance/quality of some specific surface such as performance benchmarks or LLM evals running against agents/LLM calls, or heavy fuzz/seed/sweep checks. Unlike tests, these should not run as often -- they should run only on demand for relevant work or on a daily/weekly basis as an off-hours job.
 
 (this skill intentionally doesn't use terms such as "unit" and "integration" testing since they have been tainted with too many poisonous connotations over the years)
 
@@ -72,6 +75,7 @@ Name tests using the `what`, `when`, `expected` convention:
 - Real-provider E2Es should prove only what cheaper tests cannot, using the shortest session that preserves that evidence.
 - We should generally run only the tests whose behavior surfaces we could've broken with our changes so that we can deliver fast (unless CI is configured otherwise)
 - A red or silently skipped test is everyone's problem, even if it was failing before your change: fix it, or stop and report it, before doing new work. Never hand off with a red suite.
+- Keep tests fast and bounded: prefer fake/paused clocks over real sleeps, and put timeouts on locks, subprocesses, and browsers.
 
 ## Choosing inputs
 
