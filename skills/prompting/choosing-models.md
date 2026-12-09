@@ -15,9 +15,9 @@ Pick the first model from the category that fits and move onto a next one if we 
 | Measuring and benchmarking | Sol high, Sonnet high, Opus medium, Neon medium |
 | Reviews | Per the reviewiter skill |
 | Frontend design; video with fframes; SVGs; polished HTML pages and visualizations | Opus high. When Claude is out, these wait for it |
-| The user's own Chrome | Terra high, terra medium for simpler ones |
-| Computer use, the user's apps, including releases and store submissions | Sol for more complex ones, terra medium for simpler ones, haiku high for simpler ones |
-| Mechanical work: collecting facts, cheap checks, plain automation | Haiku high, or Terra medium |
+| The user's own Chrome | Sol medium |
+| Computer use, the user's apps, including releases and store submissions | Sol for more complex ones, sol medium for simpler ones, haiku high for simpler ones |
+| Mechanical work: collecting facts, cheap checks, plain automation | Haiku high, or Sol medium |
 
 - **GPT** is lazy. Tell it to search everything, and verify its claims with checks rather than taking them on trust.
 - **No reviewer by default:** the worker proves its work with the project's checks. Add a review only when a change is risky enough to need one.
