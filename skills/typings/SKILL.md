@@ -5,8 +5,7 @@ description: >-
   generics with PEP 695 syntax, annotationlib / deferred annotations,
   Protocol vs ABC, ParamSpec decorators, TypeIs / TypeGuard narrowing,
   TypedDict / ReadOnly, magic strings / numbers vs Literal / StrEnum / Final,
-  NewType vs aliases, or any time mypy / pyright / pyrefly / ty is
-  configured, run, or failing.
+  NewType vs aliases, or any time ty is configured, run, or failing.
 when_to_use: >-
   Trigger for Python files, pyproject typing configuration, strict checker
   failures, type annotation design, runtime annotation introspection,
@@ -27,10 +26,8 @@ shell: bash
 
 # Python Type-Safety Rules
 
-This project maintains a strict-by-default type-safety bar across every
-configured type checker. The exact set is recorded in the consuming project's
-tooling config (commonly mypy, pyright, pyrefly, ruff, ty, and a `typecheck`
-target); what matters here is the rule, not the inventory. The cost of a
+This skill holds Python code to a strict type-safety bar, checked with ty
+(`uv run ty check`). The cost of a
 single `Any` leak compounds: types decay outward from the leak site,
 mechanical refactors become exploratory, and bugs that should fail at the
 boundary surface in unrelated modules.
@@ -48,9 +45,7 @@ chosen and which they have rejected.
 
 ## Non-negotiables
 
-- All configured type checkers pass clean. No errors, no warnings, whether
-  invoked individually (`uv run mypy`, `uv run pyright`, `uv run pyrefly`,
-  `uv run ty check`) or together through the project typecheck target. The set of checkers may grow; the bar does not.
+- `uv run ty check` passes clean: no errors, no warnings.
 - New typechecker-specific ignore comments require both an error code and an
   inline reason. Blanket ignore comments are rejected on review.
 - `Any` is forbidden in internal code. It is permitted only at I/O boundaries
@@ -180,10 +175,6 @@ comment.
   `isinstance`-style predicates because it narrows both true and false
   branches. Use `TypeGuard` only when the narrowed type is not a subtype of
   the input type or the negative branch cannot be narrowed safely.
-- **Errors carry structured context.** New exceptions inherit from the
-  project's base error type and pass `context: dict[str, object]` to the base.
-  Bare-string `Exception` subclasses are reserved for genuinely contextless
-  failures.
 - **Choose the smallest shape that preserves the contract.**
   Prefer `pydantic.BaseModel` for structured values that benefit from
   validation, defaults, serialization, or an explicit schema, including but not
@@ -200,10 +191,7 @@ comment.
 - **Numpy/Sphinx docstrings only when warranted.** Public API and non-obvious
   invariants get a docstring. Most internal code does not. When written, use
   Parameters, Returns, Raises, and Examples sections.
-- **No backwards-compatibility shims.** The codebase has no external API
-  guarantees yet. Refactor by replacement: rename callers, delete dead code,
-  and flip enum values in the same PR.
-- **`uv` is the only Python invoker.** Use `uv run mypy`, `uv run pytest`,
+- **`uv` is the only Python invoker.** Use `uv run ty check`, `uv run pytest`,
   `uv run python ...`. Never use bare `python` or `pip`.
 
 ## Aliases, NewTypes, and Closed Sets
@@ -247,8 +235,7 @@ comment.
 ## Overrides, Metadata, and Exhaustiveness
 
 - **`@override` from [PEP 698](https://peps.python.org/pep-0698/) on every
-  override.** Pyright flags missing decorators in strict mode. The decorator
-  catches silent drift when a base method is renamed and the override
+  override.** The decorator catches silent drift when a base method is renamed and the override
   accidentally becomes a new method.
 - **`Annotated[T, ...]` for typed metadata.** Pydantic `Field`, Typer
   `Option` / `Argument`, and validation or serialization hints must travel
@@ -290,9 +277,6 @@ Primary sources:
 - [Python typing docs](https://docs.python.org/3/library/typing.html)
 - [Python annotationlib docs](https://docs.python.org/3/library/annotationlib.html)
 - [PEPs](https://peps.python.org/)
-- [mypy](https://mypy.readthedocs.io/)
-- [pyright](https://microsoft.github.io/pyright/)
-- [pyrefly](https://pyrefly.org/)
 - [ty](https://docs.astral.sh/ty/)
 - [ruff](https://docs.astral.sh/ruff/)
 
@@ -301,8 +285,7 @@ Primary sources:
 - **Not a Python type-system tutorial.** Consult the Python docs for mechanics.
   This skill specifies project policy.
 - **Not the source of truth for tool configuration.** In a consuming Python
-  project, that belongs in `.ruff.toml` / `pyproject.toml`, `.mypy.ini`,
-  `pyrightconfig.json`, and the task runner or `Makefile`.
+  project, that belongs in `.ruff.toml` / `pyproject.toml`, `ty.toml`, and the task runner or `Makefile`.
 - **Not exhaustive.** New project-specific opinions earn a rule here when they
   recur across PRs. One-off judgment calls live in code review, not in this
   skill.

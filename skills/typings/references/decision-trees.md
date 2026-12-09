@@ -1,8 +1,7 @@
 # Python Type-Safety Decision Trees
 
 Reach-for guides for recurring "which form do I use here?" questions in
-Python code that the consuming project type-checks under strict mypy, pyright,
-pyrefly, ty, or equivalent.
+Python code that the consuming project type-checks under strict ty.
 
 This is a companion to `../SKILL.md`. The rules there are non-negotiable; this
 file explains how to choose between valid forms.
