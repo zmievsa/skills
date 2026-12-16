@@ -13,16 +13,80 @@ import asyncio
 import json
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 
 import websockets
 
-T3_HOME = pathlib.Path.home() / ".t3" / "userdata"
+T3_ROOT = pathlib.Path.home() / ".t3"
+T3_HOME = T3_ROOT / "userdata"
+T3_CMD_TIMEOUT_SEC = 15.0
+
+
+def resolve_t3_bin() -> str:
+    """Prefer T3's unpacked native runtime binary over the AppImage FUSE wrapper."""
+    runtime_dir = T3_ROOT / "runtime"
+    state_path = runtime_dir / "service-state.json"
+    if state_path.is_file():
+        try:
+            active = json.loads(state_path.read_text()).get("activeVersion")
+            if isinstance(active, str) and active:
+                candidate = runtime_dir / "versions" / active / "t3"
+                if candidate.is_file() and os.access(candidate, os.X_OK):
+                    return str(candidate)
+        except (OSError, ValueError, TypeError):
+            pass
+    versions_dir = runtime_dir / "versions"
+    if versions_dir.is_dir():
+        candidates = [
+            p for p in versions_dir.glob("*/t3")
+            if p.is_file() and os.access(p, os.X_OK)
+        ]
+        if candidates:
+            candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            return str(candidates[0])
+    return "t3"
+
+
+def _run_t3(args: tuple[str, ...], *, check: bool, timeout: float = T3_CMD_TIMEOUT_SEC) -> str:
+    env = os.environ.copy()
+    env.setdefault("T3CODE_HOME", str(T3_ROOT))
+    cmd = [resolve_t3_bin(), *args]
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except BaseException:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=1.0)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=2.0)
+            except subprocess.TimeoutExpired:
+                pass
+        raise
+    if check and proc.returncode != 0:
+        raise subprocess.CalledProcessError(proc.returncode, cmd, output=stdout, stderr=stderr)
+    return stdout
 
 
 def t3(*args: str) -> str:
-    return subprocess.run(["t3", *args], check=True, capture_output=True, text=True).stdout
+    return _run_t3(args, check=True)
 
 
 async def get_config(origin: str, token: str) -> dict:
@@ -132,7 +196,10 @@ def main() -> None:
     try:
         config = asyncio.run(get_config(runtime["origin"], session["token"]))
     finally:
-        subprocess.run(["t3", "auth", "session", "revoke", session["sessionId"]], capture_output=True)
+        try:
+            _run_t3(("auth", "session", "revoke", session["sessionId"]), check=False, timeout=10.0)
+        except (OSError, subprocess.SubprocessError):
+            pass
 
     out = []
     for provider in config.get("providers", []):
