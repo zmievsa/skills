@@ -111,7 +111,8 @@ def timed[**P, ReturnT](
                 return func(*args, **kwargs)
             finally:
                 elapsed = time.perf_counter() - start
-                print(f"{label}.{func.__name__} took {elapsed:.4f}s")
+                name = getattr(func, "__name__", repr(func))
+                print(f"{label}.{name} took {elapsed:.4f}s")
 
         return wrapper
 
@@ -406,7 +407,7 @@ async def running(service: Service) -> AsyncGenerator[Service]:
         await service.stop()
 ```
 
-## Annotation Introspection In Python 3.14
+## Annotation Introspection In Python 3.14+
 
 Use `annotationlib` when runtime code reads annotations. Pick the format
 explicitly so unresolved forward references behave intentionally.

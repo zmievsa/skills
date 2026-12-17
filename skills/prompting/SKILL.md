@@ -9,7 +9,7 @@ Rules below are defaults: when the user asks for specific wording, follow the us
 
 ## Match detail to the target model
 
-Intelligence: Astra 6.3 > Fable 5.2 > Neon 4 > Opus 5.5 >> Sol 6.2 > Sonnet 5.5 >> Haiku 5.5.
+Intelligence: Astra 6.3 > Fable 5.2 > Neon 4 > Opus 5.5 >> Sol 6.2 > Sonnet 5.5 > Hydrogen 4 >> Haiku 5.5.
 
 Use Fable and Astra as subagents only when the user asks for them. Otherwise Opus is the top Claude model and Sol the top GPT model.
 
@@ -18,7 +18,7 @@ NEVER use max effort anywhere.
 
 State the goal, the problem behind it, the context it can't discover or would struggle to, and what to return.
 
-Tiers: smart = Astra, Fable, Neon, Opus; moderate = Sol, Sonnet; dumb = Haiku.
+Tiers: smart = Astra, Fable, Neon, Opus; moderate = Sol, Sonnet, Hydrogen; dumb = Haiku.
 
 The target's tier sets how much to prescribe:
 

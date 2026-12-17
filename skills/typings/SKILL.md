@@ -14,14 +14,9 @@ when_to_use: >-
   signatures, Protocol boundaries, NewType identifiers, enum/literal choices,
   magic-string and magic-number promotion, stringly-typed parameters, or
   public API typing reviews.
-disable-model-invocation: false
-user-invocable: true
-allowed-tools: []
-model: inherit
 paths:
   - "**/*.py"
   - "**/pyproject.toml"
-shell: bash
 ---
 
 # Python Type-Safety Rules
@@ -103,17 +98,17 @@ the checker is wrong, find an upstream example or counterexample showing that
 the maintainers agree it is a bug before adding the typechecker-specific ignore
 comment.
 
-## Python 3.14 Annotation Semantics
+## Python 3.14+ Annotation Semantics
 
 - **Do not add `from __future__ import annotations` just for forward
-  references.** Python 3.14 uses deferred annotation evaluation by default
+  references.** Python 3.14+ uses deferred annotation evaluation by default
   under [PEP 649](https://peps.python.org/pep-0649/) and
   [PEP 749](https://peps.python.org/pep-0749/). Plain forward references in
   annotations no longer need string quoting.
 - **Keep the future import only for compatibility with older supported
   interpreters.** If a consuming project still supports Python 3.11-3.13,
   keep the import consistently until that compatibility target is dropped.
-  In Python 3.14-only code, new modules should omit it.
+  In Python 3.14+ code, new modules should omit it.
 - **Runtime annotation introspection uses `annotationlib`.** Code that reads
   annotations at runtime must use
   [`annotationlib.get_annotations()`](https://docs.python.org/3/library/annotationlib.html#annotationlib.get_annotations)
@@ -260,8 +255,8 @@ comment.
   strict examples for Registry, Protocol, ParamSpec decorator, narrowing,
   error hierarchy, builder, overload, aliases, NewType, StrEnum,
   discriminated union, and Annotated + Pydantic.
-- [Python 3.14 `typing` docs](https://docs.python.org/3/library/typing.html)
-  and [Python 3.14 `annotationlib` docs](https://docs.python.org/3/library/annotationlib.html)
+- [Python `typing` docs](https://docs.python.org/3/library/typing.html)
+  and [Python `annotationlib` docs](https://docs.python.org/3/library/annotationlib.html)
   are the runtime references. PEPs are historical design records; prefer the
   current docs when they disagree.
 
