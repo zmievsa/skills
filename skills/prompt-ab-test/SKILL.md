@@ -1,7 +1,6 @@
 ---
 name: prompt-ab-test
-description: A/B test a change to a prompt, skill, rule, or hook by replaying a real situation with the old and new versions.
-disable-model-invocation: true
+description: Use when A/B testing models, prompts, skills, rules, or hooks by replaying a real conversation turn with matched prior context (only when the user asks for it).
 ---
 
 # Prompt A/B test
