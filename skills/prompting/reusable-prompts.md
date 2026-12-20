@@ -20,3 +20,4 @@ The goal of guardrails and hooks for smart models most of the time is to nudge/r
 
 - **`description`:** Say only when to load it, in two sentences at most. Start auto-loaded skills with `Use when…` or `Use before…`; write manual-only descriptions for the user.
 - **Harness:** When creating a skill and the target harness(es) aren't clear, ask the user.
+- **Repo-local skills:** Claude Code ignores `.agents/skills/` and only loads `.claude/skills/`. Always symlink repo-local `.agents/skills/<name>` into `.claude/skills/<name>`, and add a one-line conditional pointer in `AGENTS.md` when Haiku-tier models must reliably trigger the skill.
