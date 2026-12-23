@@ -1,0 +1,4 @@
+interface:
+  display_name: "Analyze History"
+  short_description: "Trace facts through local Codex and Claude history"
+  default_prompt: "Use $analyze-history to trace where a value or decision first appeared in my local Codex or Claude history."

@@ -4,3 +4,5 @@ typings
 prompt-ab-test
 prompting
 sub-cost
+swarm
+analyze-history

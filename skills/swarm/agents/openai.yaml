@@ -1,0 +1,5 @@
+interface:
+  display_name: "Swarm"
+  short_description: "Fan out reading and classification across parallel Haiku subagents"
+policy:
+  allow_implicit_invocation: false
