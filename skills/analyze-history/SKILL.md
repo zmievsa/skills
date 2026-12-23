@@ -14,12 +14,12 @@ Read and follow [/swarm](../swarm/SKILL.md) for steps 1–3 before your first se
 For multi-session history swarms, use the tested batch exporter and structural merger in this folder instead of writing one-off extractors:
 
 ```bash
-~/.agents/skills/analyze-history/export_batches.py --out-dir /abs/path/work [--since YYYY-MM-DD] [--filter-regex '...']
+~/.agents/skills/analyze-history/export_batches --out-dir /abs/path/work [--since YYYY-MM-DD] [--filter-regex '...']
 ~/.agents/skills/swarm/run-swarm.py --title "<label>" --instructions /abs/path/instructions.md --batches-json /abs/path/work/batches.json
-~/.agents/skills/analyze-history/merge_results.py --manifest /abs/path/work/manifest.json --results-dir /abs/path/work/results --out /abs/path/work/merged.json
+~/.agents/skills/analyze-history/merge_results --manifest /abs/path/work/manifest.json --results-dir /abs/path/work/results --out /abs/path/work/merged.json
 ```
 
-`export_batches.py` deduplicates T3 SQLite, Antigravity (`transcript.jsonl`), Claude (including `subagents/` and Cowork `audit.jsonl`), and Codex (both `.jsonl` and `.jsonl.zst`) logs, packs to ~25k/35k tokens (55k/77k UTF-8 bytes) on atomic turn boundaries with provenance headers + overlap on split sessions, and writes `manifest.json` + `batches.json`. `merge_results.py` checks 100% batch coverage, stitches multi-chunk findings by `entity_id`, and separates `needs_context` items.
+`export_batches` deduplicates T3 SQLite, Antigravity (`transcript.jsonl`), Claude (including `subagents/` and Cowork `audit.jsonl`), and Codex (both `.jsonl` and `.jsonl.zst`) logs, packs to ~25k/35k tokens (55k/77k UTF-8 bytes) on atomic turn boundaries with provenance headers + overlap on split sessions, and writes `manifest.json` + `batches.json`. `merge_results` checks 100% batch coverage, stitches multi-chunk findings by `entity_id`, and separates `needs_context` items.
 
 Swarm applies to every question about history, including totals, usage and patterns, not only tracing one value. Scripts may compute numbers, but anything that depends on what a session was about comes from swarm reading its conversation.
 

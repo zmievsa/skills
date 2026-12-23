@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC="${BASH_SOURCE[0]}"
+while [ -L "$SRC" ]; do
+  DIR="$(cd -P "$(dirname "$SRC")" >/dev/null 2>&1 && pwd)"
+  SRC="$(readlink "$SRC")"
+  [[ "$SRC" != /* ]] && SRC="$DIR/$SRC"
+done
+SKILL_DIR="$(cd -P "$(dirname "$SRC")" >/dev/null 2>&1 && pwd)"
+BIN="$SKILL_DIR/target/release/export_batches"
+
+needs_build=0
+if [ ! -x "$BIN" ]; then
+  needs_build=1
+elif [ "$SKILL_DIR/Cargo.toml" -nt "$BIN" ] || [ "$SKILL_DIR/Cargo.lock" -nt "$BIN" ]; then
+  needs_build=1
+elif [ -n "$(find "$SKILL_DIR/src" -type f -name '*.rs' -newer "$BIN" -print -quit 2>/dev/null)" ]; then
+  needs_build=1
+fi
+
+if [ "$needs_build" -eq 1 ]; then
+  mkdir -p "$SKILL_DIR/target/.tmp"
+  if [ -f "$SKILL_DIR/Cargo.lock" ]; then
+    TMPDIR="$SKILL_DIR/target/.tmp" cargo build --release --locked --manifest-path "$SKILL_DIR/Cargo.toml" >&2
+  else
+    TMPDIR="$SKILL_DIR/target/.tmp" cargo build --release --manifest-path "$SKILL_DIR/Cargo.toml" >&2
+  fi
+fi
+
+exec "$BIN" "$@"

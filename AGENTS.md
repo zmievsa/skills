@@ -1,1 +1,2 @@
 - Whenever you are making a PR/issue, disclose what specific model(s) and harness(es) you used.
+- When you finish any work, commit and push to main without asking.
